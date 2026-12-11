@@ -29,14 +29,16 @@ jobs:
         run: npm ci
 
       - name: Build production frontend
-        run: npm run build
+        run: npm run build -- --mode production
+        env:
+          VITE_API_BASE_URL: https://vutomi-inventory-api-2026-a0fpd7gkdqgnbcfw.southafricanorth-01.azurewebsites.net
 
       - name: Verify production API URL
         shell: bash
         run: |
           API_URL="https://vutomi-inventory-api-2026-a0fpd7gkdqgnbcfw.southafricanorth-01.azurewebsites.net"
 
-          if ! grep -R -F "$API_URL" dist/assets --include='*.js'; then
+          if ! grep -R -F -- "$API_URL" dist/assets/ --include='*.js'; then
             echo "ERROR: Production API URL was not found in the built JavaScript."
             exit 1
           fi
