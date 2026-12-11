@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   Activity,
   AlertTriangle,
@@ -9,10 +9,13 @@ import {
   CircleDollarSign,
   LayoutDashboard,
   LogOut,
+  Menu,
+  X,
   Package,
   PackageX,
   RefreshCw,
-  Users,
+  Users,
+
   Tags,
   Truck,
   Warehouse,
@@ -35,7 +38,8 @@ import Reports from '../reports/Reports'
 import { getProducts } from '../../services/productService'
 import { getStockMovements } from '../../services/stockMovementService'
 import type { Product } from '../../types/products'
-import type { StockMovement as InventoryStockMovement } from '../../types/stockMovements'
+import type { StockMovement as InventoryStockMovement } from '../../types/stockMovements'
+
 import Categories from '../categories/Categories'
 import Suppliers from '../suppliers/Suppliers'
 import BulkImport from '../products/BulkImport'
@@ -112,6 +116,12 @@ function Dashboard({ session, onLogout }: DashboardProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedSection, setSelectedSection] = useState<'overview' | 'users' | 'products' | 'categories' | 'suppliers' | 'stock' | 'reports' | 'bulk-import'>('overview')
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const selectSection = (section: typeof selectedSection) => {
+    setSelectedSection(section)
+    setMobileMenuOpen(false)
+  }
 
   const loadDashboard = useCallback(async () => {
     setLoading(true)
@@ -262,7 +272,15 @@ function Dashboard({ session, onLogout }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">
-      <aside className="flex w-full flex-col bg-slate-950 text-white lg:min-h-screen lg:w-64 lg:shrink-0">
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/60 lg:hidden"
+        />
+      )}
+      <aside className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 flex-col bg-slate-950 text-white transition-transform duration-300 lg:static lg:z-auto lg:h-auto lg:min-h-screen lg:w-64 lg:shrink-0 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="flex items-center gap-3 border-b border-white/10 px-6 py-6">
           <div className="rounded-xl bg-emerald-500 p-2.5">
             <Warehouse size={23} />
@@ -271,12 +289,20 @@ function Dashboard({ session, onLogout }: DashboardProps) {
             <p className="font-bold">Inventory</p>
             <p className="text-xs text-slate-400">Management System</p>
           </div>
-        </div>
-
-        <nav className="flex gap-2 px-4 py-5 lg:flex-1 lg:flex-col">
           <button
             type="button"
-            onClick={() => setSelectedSection('overview')}
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close menu"
+            className="ml-auto rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        <nav className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-5">
+          <button
+            type="button"
+            onClick={() => selectSection('overview')}
             className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'overview' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
           >
             <LayoutDashboard size={18} />
@@ -285,7 +311,7 @@ function Dashboard({ session, onLogout }: DashboardProps) {
           {session.roles.includes('Admin') && (
             <button
               type="button"
-              onClick={() => setSelectedSection('users')}
+              onClick={() => selectSection('users')}
               className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'users' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
             >
               <Users size={18} />
@@ -294,22 +320,22 @@ function Dashboard({ session, onLogout }: DashboardProps) {
           )}
           <button
             type="button"
-            onClick={() => setSelectedSection('products')}
+            onClick={() => selectSection('products')}
             className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'products' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
           >
             <Package size={18} />
             Inventory overview
           </button>
-          <button type="button" onClick={() => setSelectedSection('categories')} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'categories' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}>
+          <button type="button" onClick={() => selectSection('categories')} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'categories' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}>
             <Tags size={18} /> Categories
           </button>
-          <button type="button" onClick={() => setSelectedSection('suppliers')} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'suppliers' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}>
+          <button type="button" onClick={() => selectSection('suppliers')} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'suppliers' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}>
             <Truck size={18} /> Suppliers
           </button>
           {(session.roles.includes('Admin') || session.roles.includes('Manager')) && (
             <button
               type="button"
-              onClick={() => setSelectedSection('bulk-import')}
+              onClick={() => selectSection('bulk-import')}
               className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'bulk-import' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
             >
               <FileSpreadsheet size={18} />
@@ -318,7 +344,7 @@ function Dashboard({ session, onLogout }: DashboardProps) {
           )}
           <button
             type="button"
-            onClick={() => setSelectedSection('stock')}
+            onClick={() => selectSection('stock')}
             className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'stock' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
           >
             <Activity size={18} />
@@ -326,7 +352,7 @@ function Dashboard({ session, onLogout }: DashboardProps) {
           </button>
           <button
             type="button"
-            onClick={() => setSelectedSection('reports')}
+            onClick={() => selectSection('reports')}
             className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${selectedSection === 'reports' ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
           >
             <ChartNoAxesCombined size={18} />
@@ -349,6 +375,15 @@ function Dashboard({ session, onLogout }: DashboardProps) {
 
       <main className="min-w-0 flex-1">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 sm:px-8">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation"
+            aria-expanded={mobileMenuOpen}
+            className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 lg:hidden"
+          >
+            <Menu size={22} />
+          </button>
           <div>
             <p className="text-sm text-slate-500">Management portal</p>
             <h1 className="text-xl font-bold text-slate-900">{selectedSection === 'users' ? 'User Management' : selectedSection === 'products' ? 'Inventory overview' : selectedSection === 'categories' ? 'Categories' : selectedSection === 'suppliers' ? 'Suppliers' : selectedSection === 'stock' ? 'Stock activity' : selectedSection === 'reports' ? 'Reports' : selectedSection === 'bulk-import' ? 'Excel Bulk Import' : 'Dashboard overview'}</h1>
@@ -604,11 +639,3 @@ function Dashboard({ session, onLogout }: DashboardProps) {
 }
 
 export default Dashboard
-
-
-
-
-
-
-
-
