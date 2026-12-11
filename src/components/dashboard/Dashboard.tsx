@@ -280,7 +280,7 @@ function Dashboard({ session, onLogout }: DashboardProps) {
           className="fixed inset-0 z-40 bg-slate-950/60 lg:hidden"
         />
       )}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 flex-col bg-slate-950 text-white transition-transform duration-300 lg:static lg:z-auto lg:h-auto lg:min-h-screen lg:w-64 lg:shrink-0 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 flex-col bg-slate-950 text-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:min-h-0 lg:w-64 lg:shrink-0 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="flex items-center gap-3 border-b border-white/10 px-6 py-6">
           <div className="rounded-xl bg-emerald-500 p-2.5">
             <Warehouse size={23} />
@@ -299,7 +299,7 @@ function Dashboard({ session, onLogout }: DashboardProps) {
           </button>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-5">
+        <nav className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-5">
           <button
             type="button"
             onClick={() => selectSection('overview')}
