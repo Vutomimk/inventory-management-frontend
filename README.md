@@ -1,75 +1,168 @@
-# React + TypeScript + Vite
+﻿# Inventory Management System - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive inventory management application built with React, TypeScript and Vite. The frontend connects to an ASP.NET Core Web API hosted on Microsoft Azure.
 
-Currently, two official plugins are available:
+The application provides an interface for managing products, categories, suppliers, stock activity, reports and user accounts.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Live Application
 
-## React Compiler
+- **Live Application:** https://purple-hill-086292810.6.azurestaticapps.net
+- **Backend API:** https://vutomi-inventory-api-2026-a0fpd7gkdqgnbcfw.southafricanorth-01.azurewebsites.net
+- **Backend Repository:** https://github.com/Vutomimk/inventory-management-api
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the ESLint configuration
+- Secure user login and authentication.
+- Role-based access and permissions.
+- Dashboard with inventory statistics and analytics.
+- Product management.
+- Category management.
+- Supplier management.
+- Stock activity and movement tracking.
+- Inventory reports.
+- Excel bulk import.
+- User account management.
+- Responsive desktop and mobile navigation.
+- API integration with the ASP.NET Core backend.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Technology Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| Technology | Purpose |
+|---|---|
+| React 19 | User interface development |
+| TypeScript | Type-safe application development |
+| Vite | Development server and build tooling |
+| Tailwind CSS 4 | Styling and responsive layouts |
+| Axios | Backend API communication |
+| React Router | Application navigation |
+| Recharts | Dashboard charts and data visualisation |
+| Lucide React | Interface icons |
+| SheetJS (xlsx) | Excel file processing |
+| Azure Static Web Apps | Production hosting |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Project Structure
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+inventory-management-frontend/
+â”œâ”€â”€ public/
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ assets/
+â”‚   â”œâ”€â”€ components/
+â”‚   â”œâ”€â”€ hooks/
+â”‚   â”œâ”€â”€ pages/
+â”‚   â”œâ”€â”€ services/
+â”‚   â”œâ”€â”€ types/
+â”‚   â””â”€â”€ utils/
+â”œâ”€â”€ package.json
+â”œâ”€â”€ package-lock.json
+â”œâ”€â”€ tsconfig.json
+â””â”€â”€ vite.config.ts
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Prerequisites
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js (a version compatible with Vite 8).
+- npm.
+- Git.
+- A running instance of the backend API.
 
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Vutomimk/inventory-management-frontend.git
+cd inventory-management-frontend
 ```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure the backend API URL
+
+Create a `.env.local` file in the project root.
+
+For local backend development, add:
+
+```env
+VITE_API_BASE_URL=http://localhost:5259
+```
+
+To connect to the deployed production API instead, use:
+
+```env
+VITE_API_BASE_URL=https://vutomi-inventory-api-2026-a0fpd7gkdqgnbcfw.southafricanorth-01.azurewebsites.net
+```
+
+Use the appropriate API URL for your environment.
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Vite will display the local development URL in the terminal. Open that address in your browser.
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Runs TypeScript checks and creates a production build |
+| `npm run lint` | Checks code quality using ESLint |
+| `npm run preview` | Previews the production build locally |
+
+Before deploying changes, run:
+
+```bash
+npm run lint
+npm run build
+```
+
+## Authentication and API Communication
+
+The frontend communicates with the ASP.NET Core backend through Axios.
+
+The API service:
+
+- Reads the backend URL from `VITE_API_BASE_URL`.
+- Retrieves the active authentication session from browser session storage.
+- Attaches the JWT bearer token to authenticated API requests.
+- Communicates with the backend REST endpoints.
+
+Authentication and access permissions are enforced through the application's role-based access system and backend API.
+
+## Deployment
+
+The frontend is deployed through Microsoft Azure Static Web Apps.
+
+The production build uses the configured `VITE_API_BASE_URL` to communicate with the backend hosted on Azure App Service.
+
+The frontend and backend are maintained in separate GitHub repositories.
+
+## Related Repository
+
+**Backend API:** https://github.com/Vutomimk/inventory-management-api
+
+## Project Purpose
+
+This project demonstrates practical frontend and full-stack development skills, including:
+
+- Component-based React development.
+- TypeScript application development.
+- Responsive user interface design.
+- REST API integration.
+- Authentication and role-based interfaces.
+- Data visualisation.
+- Excel import functionality.
+- Application build and deployment workflows.
+- Git and GitHub version control.
+- Integration with a cloud-hosted backend.
+
+---
+
+Developed as a full-stack inventory management portfolio project.
