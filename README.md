@@ -25,6 +25,32 @@ The application provides an interface for managing products, categories, supplie
 - Responsive desktop and mobile navigation.
 - API integration with the ASP.NET Core backend.
 
+## Application Screenshots
+
+### Dashboard
+![Inventory dashboard](screenshots/dashboard.png)
+
+### Products and Inventory
+![Products and inventory overview](screenshots/products.png)
+
+### Categories
+![Category management](screenshots/categories.png)
+
+### Suppliers
+![Supplier management](screenshots/suppliers.png)
+
+### Stock Activity
+![Stock activity](screenshots/stock-activity.png)
+
+### Reports
+![Inventory reports](screenshots/reports.png)
+
+### Excel Bulk Import
+![Excel bulk import](screenshots/bulk-import.png)
+
+### User Management
+![User management](screenshots/user-management.png)
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -44,19 +70,19 @@ The application provides an interface for managing products, categories, supplie
 
 ```text
 inventory-management-frontend/
-â”œâ”€â”€ public/
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ assets/
-â”‚   â”œâ”€â”€ components/
-â”‚   â”œâ”€â”€ hooks/
-â”‚   â”œâ”€â”€ pages/
-â”‚   â”œâ”€â”€ services/
-â”‚   â”œâ”€â”€ types/
-â”‚   â””â”€â”€ utils/
-â”œâ”€â”€ package.json
-â”œâ”€â”€ package-lock.json
-â”œâ”€â”€ tsconfig.json
-â””â”€â”€ vite.config.ts
+|-- public/
+|-- src/
+|   |-- assets/
+|   |-- components/
+|   |-- hooks/
+|   |-- pages/
+|   |-- services/
+|   |-- types/
+|   |-- utils/
+|-- package.json
+|-- package-lock.json
+|-- tsconfig.json
+|-- vite.config.ts
 ```
 
 ## Getting Started
