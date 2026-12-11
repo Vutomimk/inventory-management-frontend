@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import {
   AlertCircle,
@@ -36,9 +36,27 @@ const emptyForm: CreateUserRequest = {
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data
-    if (typeof data?.message === 'string') return data.message
-    if (Array.isArray(data?.errors)) return data.errors.join(' ')
+
     if (typeof data === 'string') return data
+
+    const message =
+      typeof data?.message === 'string' ? data.message : ''
+
+    const details: string[] = Array.isArray(data?.errors)
+      ? data.errors.filter((item: unknown): item is string => typeof item === 'string')
+      : data?.errors && typeof data.errors === 'object'
+        ? Object.values(data.errors)
+            .flatMap((value) => Array.isArray(value) ? value : [value])
+            .filter((value): value is string => typeof value === 'string')
+        : []
+
+    if (message && details.length > 0) {
+      return `${message} ${details.join(' ')}`
+    }
+
+    if (message) return message
+    if (details.length > 0) return details.join(' ')
+    if (error.message) return error.message
   }
 
   return 'The request could not be completed. Please try again.'
@@ -219,8 +237,8 @@ function UserManagement({ session }: UserManagementProps) {
             </div>
             <div>
               <label htmlFor="new-password" className="mb-1.5 block text-sm font-medium text-slate-700">Temporary password</label>
-              <input id="new-password" type="password" required minLength={8} autoComplete="new-password" className={inputClass} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-              <p className="mt-1 text-xs text-slate-400">At least 8 characters.</p>
+              <input id="new-password" type="password" required minLength={8} pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}" title="Use at least 8 characters, including an uppercase letter, a lowercase letter, a number and a special character." autoComplete="new-password" className={inputClass} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              <p className="mt-1 text-xs text-slate-400">At least 8 characters, including uppercase, lowercase, a number and a special character.</p>
             </div>
             <div>
               <label htmlFor="new-role" className="mb-1.5 block text-sm font-medium text-slate-700">Account role</label>
