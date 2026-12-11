@@ -1,4 +1,4 @@
-﻿name: Azure Static Web Apps CI/CD
+name: Azure Static Web Apps CI/CD
 
 on:
   push:
@@ -15,6 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     name: Build and Deploy Job
 
+    env:
+      VITE_API_BASE_URL: https://vutomi-inventory-api-2026-a0fpd7gkdqgnbcfw.southafricanorth-01.azurewebsites.net
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,20 +33,43 @@ jobs:
 
       - name: Build production frontend
         run: npm run build -- --mode production
-        env:
-          VITE_API_BASE_URL: https://vutomi-inventory-api-2026-a0fpd7gkdqgnbcfw.southafricanorth-01.azurewebsites.net
 
       - name: Verify production API URL
         shell: bash
         run: |
-          API_URL="https://vutomi-inventory-api-2026-a0fpd7gkdqgnbcfw.southafricanorth-01.azurewebsites.net"
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
 
-          if ! grep -R -F -- "$API_URL" dist/assets/ --include='*.js'; then
-            echo "ERROR: Production API URL was not found in the built JavaScript."
-            exit 1
-          fi
+          const apiUrl = process.env.VITE_API_BASE_URL;
+          const assetsDir = path.join(process.cwd(), 'dist', 'assets');
 
-          echo "SUCCESS: Production API URL found in the build."
+          if (!fs.existsSync(assetsDir)) {
+            console.error('ERROR: dist/assets directory was not created.');
+            process.exit(1);
+          }
+
+          const jsFiles = fs.readdirSync(assetsDir)
+            .filter(file => file.endsWith('.js'));
+
+          if (jsFiles.length === 0) {
+            console.error('ERROR: No JavaScript files found in dist/assets.');
+            process.exit(1);
+          }
+
+          const matches = jsFiles.filter(file =>
+            fs.readFileSync(path.join(assetsDir, file), 'utf8').includes(apiUrl)
+          );
+
+          if (matches.length === 0) {
+            console.error('ERROR: Production API URL was not found.');
+            console.error('Expected URL:', apiUrl);
+            console.error('JavaScript files checked:', jsFiles);
+            process.exit(1);
+          }
+
+          console.log('SUCCESS: Production API URL found in:', matches.join(', '));
+          NODE
 
       - name: Deploy pre-built frontend
         uses: Azure/static-web-apps-deploy@v1
